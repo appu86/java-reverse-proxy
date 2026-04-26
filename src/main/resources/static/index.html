@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Reverse Proxy</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 40px; }
+        select, button { padding: 10px; margin: 10px; }
+        pre { width: 80%; margin: auto; background: #f4f4f4; padding: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<h2>Smart Reverse Proxy UI</h2>
+
+<!-- API Selection -->
+<select id="apiSelect" onchange="updateAPI()">
+    <option value="">Select API</option>
+    <option value="json">JSONPlaceholder</option>
+    <option value="dummy">DummyJSON</option>
+    <option value="github">GitHub</option>
+</select>
+
+<br>
+
+<!-- Endpoint Selection -->
+<select id="endpointSelect">
+</select>
+
+<br>
+
+<button onclick="setTarget()">Set Target</button>
+<button onclick="callAPI()">Call API</button>
+
+<h3>Response:</h3>
+<pre id="output"></pre>
+
+<script>
+let apiMap = {
+    json: {
+        base: "https://jsonplaceholder.typicode.com",
+        endpoints: ["/posts", "/users", "/comments"]
+    },
+    dummy: {
+        base: "https://dummyjson.com",
+        endpoints: ["/products", "/users"]
+    },
+    github: {
+        base: "https://api.github.com",
+        endpoints: ["/users/octocat", "/repos/octocat/hello-world"]
+    }
+};
+
+function updateAPI() {
+    let api = document.getElementById("apiSelect").value;
+    let endpointSelect = document.getElementById("endpointSelect");
+
+    endpointSelect.innerHTML = "";
+
+    if (!apiMap[api]) return;
+
+    apiMap[api].endpoints.forEach(ep => {
+        let option = document.createElement("option");
+        option.value = ep;
+        option.text = ep;
+        endpointSelect.appendChild(option);
+    });
+}
+
+async function setTarget() {
+    let api = document.getElementById("apiSelect").value;
+    if (!api) return alert("Select API first!");
+
+    let base = apiMap[api].base;
+
+    let res = await fetch(`/set-target?url=${encodeURIComponent(base)}`);
+    let text = await res.text();
+    document.getElementById("output").innerText = text;
+}
+
+async function callAPI() {
+    let endpoint = document.getElementById("endpointSelect").value;
+    if (!endpoint) return alert("Select endpoint!");
+
+    let res = await fetch(`/api${endpoint}`);
+    let text = await res.text();
+    document.getElementById("output").innerText = text;
+}
+</script>
+
+</body>
+</html>
